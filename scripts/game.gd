@@ -417,8 +417,17 @@ func _apply_cake_dimensions() -> void:
 			cylinder.height = 0.055 * cake_height_factor
 		else:
 			cylinder.height = 0.18 * cake_height_factor
-		piece.position.y = piece.position.y * cake_height_factor
-	cake_topping.scale = Vector3(cake_radius_factor, cake_height_factor, cake_radius_factor)
+		if piece == bottom_sponge:
+			piece.position.y = 1.17 * cake_height_factor
+		elif piece == cream_layer:
+			piece.position.y = 1.31 * cake_height_factor
+		elif piece == filling_layer:
+			piece.position.y = 1.405 * cake_height_factor
+		else:
+			piece.position.y = 1.45 * cake_height_factor
+	for decoration in cake_topping.get_children():
+		var offset := decoration.position - Vector3(0.55, 1.64, 0.65)
+		decoration.position = Vector3(0.55 + offset.x * cake_radius_factor, (1.64 + offset.y) * cake_height_factor, 0.65 + offset.z * cake_radius_factor)
 
 func _on_frosting_selected(index: int) -> void:
 	var colors: Array[Color] = [Color("#c7a6d9"), Color("#ef9aa9"), Color("#a8bd91"), Color("#f4e8d8"), Color("#684536")]
