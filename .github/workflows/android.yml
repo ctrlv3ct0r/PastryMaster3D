@@ -14,6 +14,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Java and Godot Android export templates
+        run: |
+          apt-get update
+          apt-get install -y openjdk-17-jdk unzip curl
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -L --fail -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+          unzip -o /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          cp /tmp/godot-templates/templates/android_release.apk "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          mkdir -p "$HOME/.config/godot"
+          printf '[resource]\nconfig_version = 5\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\n' > "$HOME/.config/godot/editor_settings-4.tres"
+
       - name: Validate Godot project and import resources
         run: godot --headless --editor --path . --quit
 
