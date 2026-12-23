@@ -55,9 +55,14 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Export Android debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /github/home/.config/godot/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
+          export PATH="$JAVA_HOME/bin:$PATH"
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/PastryMaster3D.apk
+          godot --headless --verbose --path . --export-debug "Android" build/PastryMaster3D.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
