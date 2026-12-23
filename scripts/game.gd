@@ -95,8 +95,8 @@ func _build_world() -> void:
 	floor.material_override = _material(Color("#b8a6b0"))
 	add_child(floor)
 
-	_box(self, Vector3(14, 0.25, 0.45), Vector3(0, 0.12, -5.0), cream, "BackWall")
-	_box(self, Vector3(14, 0.25, 0.45), Vector3(-6.8, 0.12, 0), cream, "SideWall")
+	_box(self, Vector3(14, 4.0, 0.25), Vector3(0, 2.0, -5.0), cream, "BackWall")
+	_box(self, Vector3(0.25, 4.0, 10.0), Vector3(-6.8, 2.0, 0), cream, "SideWall")
 	_box(self, Vector3(7.5, 0.18, 3.8), Vector3(0, 0.88, 0.3), marble, "MainWorktop")
 	_box(self, Vector3(7.7, 0.72, 4.0), Vector3(0, 0.38, 0.3), lavender, "IslandCabinet")
 	_box(self, Vector3(7.6, 0.08, 4.0), Vector3(0, 0.78, 0.3), gold, "CounterTrim")
@@ -150,7 +150,8 @@ func _build_world() -> void:
 
 	var world_env := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color("#34283d")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("#bdaacb")
 	environment.ambient_light_energy = 0.62
