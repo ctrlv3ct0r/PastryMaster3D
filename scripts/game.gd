@@ -21,6 +21,12 @@ var coins_label: Label
 var xp_label: Label
 var cake_topping: Node3D
 var cream_layer: MeshInstance3D
+var bottom_sponge: MeshInstance3D
+var top_sponge: MeshInstance3D
+var cake_radius_factor := 1.0
+var cake_height_factor := 1.0
+var shape_picker: OptionButton
+var size_picker: OptionButton
 var filling_layer: MeshInstance3D
 var filling_picker: OptionButton
 var frosting_picker: OptionButton
@@ -135,10 +141,10 @@ func _build_world() -> void:
 
 	_cylinder(self, 0.8, 0.8, 0.12, Vector3(0.55, 1.02, 0.65), gold, "CakeStand")
 	_cylinder(self, 0.16, 0.28, 0.48, Vector3(0.55, 0.78, 0.65), gold, "StandStem")
-	_cylinder(self, 0.72, 0.72, 0.18, Vector3(0.55, 1.17, 0.65), cake_mat, "BottomSponge")
+	bottom_sponge = _cylinder(self, 0.72, 0.72, 0.18, Vector3(0.55, 1.17, 0.65), cake_mat, "BottomSponge")
 	cream_layer = _cylinder(self, 0.73, 0.73, 0.1, Vector3(0.55, 1.31, 0.65), frosting, "CreamLayer")
 	filling_layer = _cylinder(self, 0.715, 0.715, 0.055, Vector3(0.55, 1.405, 0.65), berry, "FruitFilling")
-	_cylinder(self, 0.69, 0.69, 0.18, Vector3(0.55, 1.45, 0.65), cake_mat, "TopSponge")
+	top_sponge = _cylinder(self, 0.69, 0.69, 0.18, Vector3(0.55, 1.45, 0.65), cake_mat, "TopSponge")
 	cake_topping = Node3D.new()
 	cake_topping.name = "CakeDecoration"
 	add_child(cake_topping)
@@ -256,10 +262,21 @@ func _build_interface() -> void:
 	hint_box.add_child(hint_label)
 	hint_panel.add_child(hint_box)
 
-	var recipe_panel := _panel(root, Vector2(970, 96), Vector2(270, 335))
+	var recipe_panel := _panel(root, Vector2(970, 96), Vector2(270, 410))
 	var recipe_box := VBoxContainer.new()
 	recipe_box.add_theme_constant_override("separation", 8)
 	recipe_box.add_child(_label("СОЗДАЙ СВОЙ ТОРТ", 15, Color("#f3d9a5")))
+	recipe_box.add_child(_label("Форма и размер", 14))
+	shape_picker = OptionButton.new()
+	for option in ["Классический круглый", "Компактный", "Высокий праздничный"]:
+		shape_picker.add_item(option)
+	shape_picker.item_selected.connect(_on_shape_selected)
+	recipe_box.add_child(shape_picker)
+	size_picker = OptionButton.new()
+	for option in ["Стандарт", "Большой", "Мини"]:
+		size_picker.add_item(option)
+	size_picker.item_selected.connect(_on_size_selected)
+	recipe_box.add_child(size_picker)
 	recipe_box.add_child(_label("Цвет крема", 14))
 	frosting_picker = OptionButton.new()
 	for option in ["Лаванда", "Клубника", "Фисташка", "Ваниль", "Шоколад"]:
@@ -373,6 +390,35 @@ func _reset_cake() -> void:
 	cream_layer.position.y = 1.31
 	if decor_picker != null:
 		_on_decor_selected(decor_picker.selected)
+
+func _on_shape_selected(index: int) -> void:
+	cake_height_factor = [1.0, 0.82, 1.35][clampi(index, 0, 2)]
+	_apply_cake_dimensions()
+
+func _on_size_selected(index: int) -> void:
+	cake_radius_factor = [1.0, 1.18, 0.78][clampi(index, 0, 2)]
+	_apply_cake_dimensions()
+
+func _apply_cake_dimensions() -> void:
+	for piece in [bottom_sponge, cream_layer, filling_layer, top_sponge]:
+		var cylinder := piece.mesh as CylinderMesh
+		if cylinder == null:
+			continue
+		var original_radius := 0.72
+		if piece == top_sponge:
+			original_radius = 0.69
+		elif piece == filling_layer:
+			original_radius = 0.715
+		cylinder.top_radius = original_radius * cake_radius_factor
+		cylinder.bottom_radius = original_radius * cake_radius_factor
+		if piece == cream_layer:
+			cylinder.height = 0.1 * cake_height_factor
+		elif piece == filling_layer:
+			cylinder.height = 0.055 * cake_height_factor
+		else:
+			cylinder.height = 0.18 * cake_height_factor
+		piece.position.y = piece.position.y * cake_height_factor
+	cake_topping.scale = Vector3(cake_radius_factor, cake_height_factor, cake_radius_factor)
 
 func _on_frosting_selected(index: int) -> void:
 	var colors: Array[Color] = [Color("#c7a6d9"), Color("#ef9aa9"), Color("#a8bd91"), Color("#f4e8d8"), Color("#684536")]
