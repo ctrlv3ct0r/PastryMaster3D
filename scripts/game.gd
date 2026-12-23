@@ -27,6 +27,7 @@ var frosting_picker: OptionButton
 var decor_picker: OptionButton
 var oven_glow: OmniLight3D
 var ingredient_status: Label
+var order_title: Label
 
 func _ready() -> void:
 	_build_world()
@@ -87,6 +88,7 @@ func _build_world() -> void:
 	var wood := _material(Color("#76513f"))
 	var steel := _material(Color("#aeb8bf"), 0.22, 0.78)
 	var glass := _material(Color(0.78, 0.88, 0.94, 0.22), 0.08, 0.12)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var berry := _material(Color("#a52c59"), 0.35)
 	var cake_mat := _material(Color("#e8c99e"), 0.82)
 	var frosting := _material(Color("#c7a6d9"), 0.38)
@@ -236,7 +238,8 @@ func _build_interface() -> void:
 	var order_box := VBoxContainer.new()
 	order_box.add_theme_constant_override("separation", 9)
 	order_panel.add_child(order_box)
-	order_box.add_child(_label("ЗАКАЗ №001", 16, Color("#f3d9a5")))
+	order_title = _label("ЗАКАЗ №001", 16, Color("#f3d9a5"))
+	order_box.add_child(order_title)
 	order_box.add_child(_label("Лавандовый ягодный торт", 21))
 	order_box.add_child(_label("Клиент: Элиза", 15, Color("#d8c4ee")))
 	order_box.add_child(HSeparator.new())
@@ -315,6 +318,7 @@ func _update_interface() -> void:
 	hint_label.text = current["hint"]
 	action_button.text = current["action"]
 	progress_label.text = "Этап %d из 5" % [min(stage_index + 1, 5)]
+	order_title.text = "ЗАКАЗ №%03d" % order_number
 	coins_label.text = "Монеты: %d" % coins
 	xp_label.text = "Опыт: %d XP" % experience
 	if stage_index == 0:
@@ -367,6 +371,8 @@ func _reset_cake() -> void:
 	_sphere(cake_topping, 0.13, Vector3(0.55, 1.64, 0.65), _material(Color("#c7a6d9")))
 	cream_layer.scale = Vector3.ONE
 	cream_layer.position.y = 1.31
+	if decor_picker != null:
+		_on_decor_selected(decor_picker.selected)
 
 func _on_frosting_selected(index: int) -> void:
 	var colors: Array[Color] = [Color("#c7a6d9"), Color("#ef9aa9"), Color("#a8bd91"), Color("#f4e8d8"), Color("#684536")]
