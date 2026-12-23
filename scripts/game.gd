@@ -21,6 +21,8 @@ var coins_label: Label
 var xp_label: Label
 var cake_topping: Node3D
 var cream_layer: MeshInstance3D
+var filling_layer: MeshInstance3D
+var filling_picker: OptionButton
 var frosting_picker: OptionButton
 var decor_picker: OptionButton
 var oven_glow: OmniLight3D
@@ -133,6 +135,7 @@ func _build_world() -> void:
 	_cylinder(self, 0.16, 0.28, 0.48, Vector3(0.55, 0.78, 0.65), gold, "StandStem")
 	_cylinder(self, 0.72, 0.72, 0.18, Vector3(0.55, 1.17, 0.65), cake_mat, "BottomSponge")
 	cream_layer = _cylinder(self, 0.73, 0.73, 0.1, Vector3(0.55, 1.31, 0.65), frosting, "CreamLayer")
+	filling_layer = _cylinder(self, 0.715, 0.715, 0.055, Vector3(0.55, 1.405, 0.65), berry, "FruitFilling")
 	_cylinder(self, 0.69, 0.69, 0.18, Vector3(0.55, 1.45, 0.65), cake_mat, "TopSponge")
 	cake_topping = Node3D.new()
 	cake_topping.name = "CakeDecoration"
@@ -250,7 +253,7 @@ func _build_interface() -> void:
 	hint_box.add_child(hint_label)
 	hint_panel.add_child(hint_box)
 
-	var recipe_panel := _panel(root, Vector2(970, 96), Vector2(270, 285))
+	var recipe_panel := _panel(root, Vector2(970, 96), Vector2(270, 335))
 	var recipe_box := VBoxContainer.new()
 	recipe_box.add_theme_constant_override("separation", 8)
 	recipe_box.add_child(_label("СОЗДАЙ СВОЙ ТОРТ", 15, Color("#f3d9a5")))
@@ -266,6 +269,12 @@ func _build_interface() -> void:
 		decor_picker.add_item(option)
 	decor_picker.item_selected.connect(_on_decor_selected)
 	recipe_box.add_child(decor_picker)
+	recipe_box.add_child(_label("Начинка между коржами", 14))
+	filling_picker = OptionButton.new()
+	for option in ["Малина", "Клубника", "Черника", "Карамель", "Шоколад"]:
+		filling_picker.add_item(option)
+	filling_picker.item_selected.connect(_on_filling_selected)
+	recipe_box.add_child(filling_picker)
 	recipe_panel.add_child(recipe_box)
 
 	var tools_panel := _panel(root, Vector2(970, 395), Vector2(270, 120), Color(0.16, 0.11, 0.2, 0.92))
@@ -388,3 +397,8 @@ func _on_decor_selected(index: int) -> void:
 			_sphere(cake_topping, 0.055, Vector3(0.55 + cos(angle) * 0.49, 1.64, 0.65 + sin(angle) * 0.49), pearl)
 	else:
 		_sphere(cake_topping, 0.11, Vector3(0.55, 1.66, 0.65), berry)
+
+func _on_filling_selected(index: int) -> void:
+	var colors: Array[Color] = [Color("#a52c59"), Color("#e85d75"), Color("#465b9a"), Color("#bd7a36"), Color("#513329")]
+	var chosen: Color = colors[clampi(index, 0, colors.size() - 1)]
+	filling_layer.material_override = _material(chosen, 0.42)
