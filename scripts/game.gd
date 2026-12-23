@@ -21,6 +21,8 @@ var coins_label: Label
 var xp_label: Label
 var cake_topping: Node3D
 var cream_layer: MeshInstance3D
+var frosting_picker: OptionButton
+var decor_picker: OptionButton
 var oven_glow: OmniLight3D
 var ingredient_status: Label
 
@@ -248,15 +250,22 @@ func _build_interface() -> void:
 	hint_box.add_child(hint_label)
 	hint_panel.add_child(hint_box)
 
-	var recipe_panel := _panel(root, Vector2(970, 96), Vector2(270, 230))
+	var recipe_panel := _panel(root, Vector2(970, 96), Vector2(270, 285))
 	var recipe_box := VBoxContainer.new()
 	recipe_box.add_theme_constant_override("separation", 8)
-	recipe_box.add_child(_label("КНИГА РЕЦЕПТОВ", 15, Color("#f3d9a5")))
-	recipe_box.add_child(_label("Лавандовый торт", 20))
-	recipe_box.add_child(_label("• Бисквит", 15))
-	recipe_box.add_child(_label("• Лавандовый крем", 15))
-	recipe_box.add_child(_label("• Ягодная начинка", 15))
-	recipe_box.add_child(_label("• Декор из крема", 15))
+	recipe_box.add_child(_label("СОЗДАЙ СВОЙ ТОРТ", 15, Color("#f3d9a5")))
+	recipe_box.add_child(_label("Цвет крема", 14))
+	frosting_picker = OptionButton.new()
+	for option in ["Лаванда", "Клубника", "Фисташка", "Ваниль", "Шоколад"]:
+		frosting_picker.add_item(option)
+	frosting_picker.item_selected.connect(_on_frosting_selected)
+	recipe_box.add_child(frosting_picker)
+	recipe_box.add_child(_label("Стиль украшений", 14))
+	decor_picker = OptionButton.new()
+	for option in ["Ягодный венок", "Цветы", "Жемчужины", "Минимализм"]:
+		decor_picker.add_item(option)
+	decor_picker.item_selected.connect(_on_decor_selected)
+	recipe_box.add_child(decor_picker)
 	recipe_panel.add_child(recipe_box)
 
 	var tools_panel := _panel(root, Vector2(970, 340), Vector2(270, 150), Color(0.16, 0.11, 0.2, 0.92))
@@ -349,3 +358,33 @@ func _reset_cake() -> void:
 	_sphere(cake_topping, 0.13, Vector3(0.55, 1.64, 0.65), _material(Color("#c7a6d9")))
 	cream_layer.scale = Vector3.ONE
 	cream_layer.position.y = 1.31
+
+func _on_frosting_selected(index: int) -> void:
+	var colors: Array[Color] = [Color("#c7a6d9"), Color("#ef9aa9"), Color("#a8bd91"), Color("#f4e8d8"), Color("#684536")]
+	var chosen: Color = colors[clampi(index, 0, colors.size() - 1)]
+	cream_layer.material_override = _material(chosen, 0.38)
+
+func _on_decor_selected(index: int) -> void:
+	for child in cake_topping.get_children():
+		child.queue_free()
+	var berry := _material(Color("#b52d60"), 0.32)
+	var flower := _material(Color("#f4b7ce"), 0.3)
+	var pearl := _material(Color("#f5e7d2"), 0.2, 0.12)
+	if index == 0:
+		for i in range(10):
+			var angle := TAU * float(i) / 10.0
+			_sphere(cake_topping, 0.105, Vector3(0.55 + cos(angle) * 0.48, 1.64, 0.65 + sin(angle) * 0.48), berry)
+	elif index == 1:
+		for i in range(6):
+			var angle := TAU * float(i) / 6.0
+			var p := Vector3(0.55 + cos(angle) * 0.42, 1.66, 0.65 + sin(angle) * 0.42)
+			for j in range(5):
+				var a := TAU * float(j) / 5.0
+				_sphere(cake_topping, 0.065, p + Vector3(cos(a) * 0.09, 0.0, sin(a) * 0.09), flower)
+			_sphere(cake_topping, 0.035, p, pearl)
+	elif index == 2:
+		for i in range(18):
+			var angle := TAU * float(i) / 18.0
+			_sphere(cake_topping, 0.055, Vector3(0.55 + cos(angle) * 0.49, 1.64, 0.65 + sin(angle) * 0.49), pearl)
+	else:
+		_sphere(cake_topping, 0.11, Vector3(0.55, 1.66, 0.65), berry)
