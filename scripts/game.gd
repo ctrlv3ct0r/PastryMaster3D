@@ -387,7 +387,13 @@ func _reset_cake() -> void:
 		_sphere(cake_topping, 0.105, Vector3(0.55 + cos(angle) * 0.47, 1.61, 0.65 + sin(angle) * 0.47), _material(Color("#a52c59")))
 	_sphere(cake_topping, 0.13, Vector3(0.55, 1.64, 0.65), _material(Color("#c7a6d9")))
 	cream_layer.scale = Vector3.ONE
-	cream_layer.position.y = 1.31
+	cake_radius_factor = 1.0
+	cake_height_factor = 1.0
+	if shape_picker != null:
+		shape_picker.select(0)
+	if size_picker != null:
+		size_picker.select(0)
+	_apply_cake_dimensions()
 	if decor_picker != null:
 		_on_decor_selected(decor_picker.selected)
 
@@ -425,10 +431,7 @@ func _apply_cake_dimensions() -> void:
 			piece.position.y = 1.405 * cake_height_factor
 		else:
 			piece.position.y = 1.45 * cake_height_factor
-	for decoration in cake_topping.get_children():
-		var offset := decoration.position - Vector3(0.55, 1.64, 0.65)
-		decoration.position = Vector3(0.55 + offset.x * cake_radius_factor, (1.64 + offset.y) * cake_height_factor, 0.65 + offset.z * cake_radius_factor)
-
+	
 func _on_frosting_selected(index: int) -> void:
 	var colors: Array[Color] = [Color("#c7a6d9"), Color("#ef9aa9"), Color("#a8bd91"), Color("#f4e8d8"), Color("#684536")]
 	var chosen: Color = colors[clampi(index, 0, colors.size() - 1)]
