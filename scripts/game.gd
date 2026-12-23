@@ -268,7 +268,7 @@ func _build_interface() -> void:
 	recipe_box.add_child(decor_picker)
 	recipe_panel.add_child(recipe_box)
 
-	var tools_panel := _panel(root, Vector2(970, 340), Vector2(270, 150), Color(0.16, 0.11, 0.2, 0.92))
+	var tools_panel := _panel(root, Vector2(970, 395), Vector2(270, 120), Color(0.16, 0.11, 0.2, 0.92))
 	var tools_box := VBoxContainer.new()
 	tools_box.add_child(_label("ИНСТРУМЕНТЫ", 15, Color("#f3d9a5")))
 	tools_box.add_child(_label("Чаша   •   Миксер", 16))
